@@ -1,0 +1,8 @@
+/* Handwriting fonts, bundled locally so the app works offline. */
+@import url('../../node_modules/@fontsource/caveat/latin-400.css');
+@import url('../../node_modules/@fontsource/caveat/latin-700.css');
+@import url('../../node_modules/@fontsource/patrick-hand/latin-400.css');
+@import url('../../node_modules/@fontsource/kalam/latin-400.css');
+@import url('../../node_modules/@fontsource/kalam/latin-700.css');
+@import url('../../node_modules/@fontsource/indie-flower/latin-400.css');
+@import url('../../node_modules/@fontsource/shadows-into-light/latin-400.css');

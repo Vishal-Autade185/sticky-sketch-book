@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<!-- Dev-only: shows the pad in a normal browser, with fake data instead of the desktop app. -->
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../src/renderer/fonts.css">
+<link rel="stylesheet" href="../src/renderer/style.css">
+<style> html, body { background: #5d6b7a; } body { width: 470px; height: 680px; position: relative; } </style>
+</head>
+<body>
+<div id="wrap" class="wrap">
+  <nav id="tabs" class="tabs"></nav>
+  <main id="pad" class="pad">
+    <div id="spiral" class="spiral"></div>
+    <div id="fringe" class="fringe"></div>
+    <div class="tape"></div>
+    <div id="grip" class="grip" title="Drag to resize"></div>
+    <header class="head">
+      <div class="tools">
+        <button id="btnToday" class="tool">⟲</button><button id="btnIndex" class="tool">▦</button><button id="btnSearch" class="tool">⌕</button><button id="btnPin" class="tool">⚲</button><button id="btnSettings" class="tool">⚙</button><button id="btnClose" class="tool">✕</button>
+      </div>
+      <div class="titlebar">
+        <button id="prev" class="arrow">‹</button>
+        <div class="title"><div id="pageTitle" class="t1"></div><div id="pageSub" class="t2"></div></div>
+        <button id="next" class="arrow">›</button>
+        <div id="stamp" class="stamp"></div>
+      </div>
+    </header>
+    <section id="sheet" class="sheet">
+      <aside id="pending" class="sticky hidden"></aside>
+      <div id="lines" class="lines"></div>
+    </section>
+    <footer id="foot" class="foot"></footer>
+    <div id="overlay" class="overlay hidden">
+      <div class="ov-head"><div id="ovTitle" class="ov-title"></div><button id="ovClose" class="tool">✕</button></div>
+      <div id="ovBody" class="ov-body"></div>
+    </div>
+    <div id="toast" class="toast"></div>
+  </main>
+</div>
+<script src="mock.js"></script>
+<script src="../src/renderer/app.js"></script>
+<script>setTimeout(() => window.__emit('pad:shown', { side: 'right' }), 100);</script>
+</body>
+</html>

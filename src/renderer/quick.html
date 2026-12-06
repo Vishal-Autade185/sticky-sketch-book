@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self' 'unsafe-inline'">
+<link rel="stylesheet" href="fonts.css">
+<style>
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+  .strip {
+    position: absolute; inset: 12px;
+    background:
+      linear-gradient(to right, transparent 46px, #e46a6a 46px, #e46a6a 48px, transparent 48px),
+      #fffbe8;
+    border-radius: 3px;
+    box-shadow: 0 6px 18px rgba(0,0,0,.28), 0 1px 0 rgba(0,0,0,.08);
+    transform: rotate(-0.6deg);
+    display: flex; align-items: center;
+    animation: drop .18s ease-out;
+  }
+  @keyframes drop { from { transform: translateY(-14px) rotate(-0.6deg); opacity: 0; } }
+  .strip::before { content: '+'; width: 46px; text-align: center; font: 30px 'Caveat', cursive; color: #c0392b; }
+  input {
+    flex: 1; border: none; outline: none; background: transparent;
+    font-size: 28px; color: #1d3a8a; padding: 0 14px; font-family: var(--font, 'Caveat'), cursive;
+    border-bottom: 1px solid #a9c1ea; margin-right: 14px;
+  }
+  .hint { position: absolute; right: 22px; bottom: 2px; font: 13px 'Patrick Hand', cursive; color: #8a7d55; }
+</style>
+</head>
+<body>
+<div class="strip"><input id="q" placeholder="Write a task and press Enter…" autocomplete="off" spellcheck="true"></div>
+<div class="hint" id="hint"></div>
+<script>
+  const q = document.getElementById('q');
+  window.pad.on('quick:shown', ({ notebook, font }) => {
+    q.value = '';
+    document.documentElement.style.setProperty('--font', `'${font}'`);
+    document.getElementById('hint').textContent = `adds to “${notebook}” · Esc to cancel`;
+    setTimeout(() => q.focus(), 30);
+  });
+  q.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') window.pad.quickAdd(q.value);
+    if (e.key === 'Escape') window.pad.quickClose();
+  });
+</script>
+</body>
+</html>

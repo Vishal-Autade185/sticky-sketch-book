@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'">
+<style>
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+  .tab {
+    position: absolute; top: 0; bottom: 0; width: 10px; right: 0;
+    background: repeating-linear-gradient(to bottom, #fff3a8 0 9px, #b9cdf0 9px 10px);
+    border: 1px solid #c9b45a; border-right: none; border-radius: 6px 0 0 6px;
+    box-shadow: -1px 1px 3px rgba(0,0,0,.25);
+    transition: width .2s ease, background-color .2s;
+    cursor: pointer;
+  }
+  body.left .tab { right: auto; left: 0; border-right: 1px solid #c9b45a; border-left: none; border-radius: 0 6px 6px 0; }
+  .tab.hover { width: 15px; }
+  .fill { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: rgba(220,80,80,.45); }
+  .tab.hover .fill { height: 100%; transition: height var(--d, .5s) linear; }
+</style>
+</head>
+<body>
+<div class="tab" id="tab"><div class="fill"></div></div>
+<script>
+  let cfg = { delay: 500, requireCtrl: false, side: 'right' };
+  let timer = null;
+  const tab = document.getElementById('tab');
+  window.pad.on('peek:config', (c) => {
+    cfg = c;
+    document.body.classList.toggle('left', c.side === 'left');
+    tab.style.setProperty('--d', (c.delay / 1000) + 's');
+  });
+  function cancel() { clearTimeout(timer); timer = null; tab.classList.remove('hover'); }
+  tab.addEventListener('mouseenter', (e) => {
+    if (cfg.requireCtrl && !e.ctrlKey) return;
+    tab.classList.add('hover');
+    timer = setTimeout(() => { cancel(); window.pad.peekOpen(); }, cfg.delay);
+  });
+  tab.addEventListener('mousemove', (e) => {
+    if (cfg.requireCtrl && e.ctrlKey && !timer) tab.dispatchEvent(new MouseEvent('mouseenter', { ctrlKey: true }));
+  });
+  tab.addEventListener('mouseleave', cancel);
+  tab.addEventListener('click', () => { cancel(); window.pad.peekOpen(); });
+</script>
+</body>
+</html>

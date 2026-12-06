@@ -1,0 +1,18 @@
+# dependencies
+node_modules/
+
+# build output (the installer is published as a GitHub Release instead)
+dist/
+build/*.ico
+
+# local / editor files
+.claude/settings.local.json
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# never commit secrets
+.env
+.env.*
