@@ -10,6 +10,12 @@ const { makeIcon } = require('./icon');
 const TAB_SPACE = 46;
 const PAD = 18;
 
+const IS_LINUX = process.platform === 'linux';
+
+// Wayland doesn't let apps place their own windows or stay on top, which the
+// slide-in pad needs, so on Linux run through X11 (XWayland on Wayland desktops).
+if (IS_LINUX) app.commandLine.appendSwitch('ozone-platform', 'x11');
+
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 }
@@ -276,22 +282,44 @@ function registerHotkeys() {
   return result;
 }
 
+const LOGIN_LABEL = IS_LINUX ? 'Start on login' : 'Start with Windows';
+
+// Linux has no login-item API: use an XDG autostart .desktop file instead.
+function applyLinuxAutostart(on) {
+  const dir = path.join(app.getPath('home'), '.config', 'autostart');
+  const file = path.join(dir, 'sticky-sketch-book.desktop');
+  try {
+    if (!on) { if (fs.existsSync(file)) fs.unlinkSync(file); return; }
+    const exe = process.env.APPIMAGE || process.execPath; // AppImage path survives updates of the mount point
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(file, [
+      '[Desktop Entry]', 'Type=Application', 'Name=Sticky Sketch Book',
+      `Exec="${exe}" --hidden`, 'X-GNOME-Autostart-enabled=true', '',
+    ].join('\n'), 'utf8');
+  } catch (e) {
+    /* best effort */
+  }
+}
+
 function applyLoginItem() {
   if (!app.isPackaged) return; // only meaningful for the installed app
   // at login start quietly in the tray instead of popping the pad open
-  app.setLoginItemSettings({ openAtLogin: !!settings().startWithWindows, args: ['--hidden'] });
+  if (IS_LINUX) applyLinuxAutostart(!!settings().startWithWindows);
+  else app.setLoginItemSettings({ openAtLogin: !!settings().startWithWindows, args: ['--hidden'] });
 }
 
 function buildTrayMenu() {
   const s = settings();
+  // Linux tray menus (AppIndicator) can't show shortcut hints and log GTK errors for them
+  const hint = (on, key) => (on && !IS_LINUX ? key : undefined);
   return Menu.buildFromTemplate([
-    { label: 'Open task pad', accelerator: s.hotkeyEnabled ? s.hotkey : undefined, click: () => showPad() },
-    { label: 'Quick add a task', accelerator: s.quickAddEnabled ? s.quickAddHotkey : undefined, click: () => showQuick() },
+    { label: 'Open task pad', accelerator: hint(s.hotkeyEnabled, s.hotkey), click: () => showPad() },
+    { label: 'Quick add a task', accelerator: hint(s.quickAddEnabled, s.quickAddHotkey), click: () => showQuick() },
     { label: 'Settings', click: () => showPad({ openSettings: true }) },
     { type: 'separator' },
     {
-      label: 'Start with Windows', type: 'checkbox', checked: !!s.startWithWindows, enabled: app.isPackaged,
-      click: (item) => { s.startWithWindows = item.checked; store.save(); applyLoginItem(); broadcastData(); },
+      label: LOGIN_LABEL, type: 'checkbox', checked: !!s.startWithWindows, enabled: app.isPackaged,
+      click: (item) => { s.startWithWindows = item.checked; store.save(); applyLoginItem(); refreshTrayMenu(); broadcastData(); },
     },
     { label: 'Open data folder', click: () => shell.openPath(store.dir) },
     { type: 'separator' },
@@ -304,7 +332,14 @@ function createTray() {
   tray.on('click', () => { if (settings().trayClick === 'single') togglePad(); });
   tray.on('double-click', () => { if (settings().trayClick === 'double') togglePad(); });
   tray.on('right-click', () => tray.popUpContextMenu(buildTrayMenu()));
+  refreshTrayMenu();
   updateTray();
+}
+
+// Most Linux desktops (AppIndicator) never send tray clicks: they only show a
+// menu attached with setContextMenu, so keep one attached there.
+function refreshTrayMenu() {
+  if (IS_LINUX && tray) tray.setContextMenu(buildTrayMenu());
 }
 
 function broadcastData() {
@@ -314,6 +349,7 @@ function broadcastData() {
 function applySettings() {
   const res = registerHotkeys();
   applyLoginItem();
+  refreshTrayMenu(); // shortcut labels may have changed
   sendPeekConfig();
   showPeek();
   if (padWin && padWin.isVisible()) {
@@ -397,7 +433,14 @@ ipcMain.handle('app:info', () => ({ packaged: app.isPackaged, dataDir: store.dir
 ipcMain.handle('app:quit', () => { app.isQuitting = true; app.quit(); });
 
 // ---------- lifecycle ----------
-app.on('second-instance', () => showPad());
+// Launching the app again talks to the running copy. `--toggle` and `--quick-add`
+// let a desktop keyboard shortcut drive it where global hotkeys don't reach (Wayland).
+app.on('second-instance', (_e, argv) => {
+  if (!padWin) return;
+  if (argv.includes('--toggle')) togglePad();
+  else if (argv.includes('--quick-add')) showQuick();
+  else showPad();
+});
 
 app.whenReady().then(() => {
   store = new Store(app.getPath('userData'));
@@ -410,8 +453,12 @@ app.whenReady().then(() => {
   setInterval(updateTray, 10 * 60 * 1000); // catch the day changing
   screen.on('display-metrics-changed', () => showPeek());
   // First launch from a terminal / shortcut: show the pad once so the user sees it.
-  if (!process.argv.includes('--hidden')) padWin.once('ready-to-show', () => showPad());
+  if (process.argv.includes('--quick-add')) padWin.once('ready-to-show', () => showQuick());
+  else if (!process.argv.includes('--hidden')) padWin.once('ready-to-show', () => showPad());
 });
 
+// Any real quit (menu, logout/shutdown, SIGTERM) must let the windows close;
+// only the window's own close button is turned into "hide".
+app.on('before-quit', () => { app.isQuitting = true; });
 app.on('window-all-closed', (e) => e.preventDefault());
 app.on('will-quit', () => globalShortcut.unregisterAll());

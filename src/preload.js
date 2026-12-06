@@ -3,6 +3,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 const on = (channel, fn) => ipcRenderer.on(channel, (_e, payload) => fn(payload));
 
 contextBridge.exposeInMainWorld('pad', {
+  platform: process.platform,
   getData: () => ipcRenderer.invoke('data:get'),
   save: (data) => ipcRenderer.invoke('data:save', data),
   applySettings: (data) => ipcRenderer.invoke('settings:apply', data),

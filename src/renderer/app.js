@@ -770,7 +770,7 @@ function openDetail(t) {
     h('div', { class: 'fld' }, h('label', {}, 'Description')),
     descEl,
     h('div', { class: 'fld' }, h('label', {}, 'Important ★'), h('input', { type: 'checkbox', checked: t.star, onchange: (e) => { t.star = e.target.checked; save(); } })),
-    h('div', { class: 'fld' }, h('label', {}, 'Remind me at', h('span', { class: 'help' }, 'A Windows notification pops up at this time.')), remind),
+    h('div', { class: 'fld' }, h('label', {}, 'Remind me at', h('span', { class: 'help' }, 'A desktop notification pops up at this time.')), remind),
   ];
   if (n.mode === 'daily' && t.status === 'open') {
     const dateIn = h('input', { type: 'date', value: t.date });
@@ -1033,7 +1033,7 @@ function openSettings() {
     chk('addOnClickAway', 'Add the task when I click anywhere on the page', 'Turn off to add tasks only with Enter. If you switch to another app, the text stays as a draft.', s, () => save()),
 
     h('div', { class: 'sec' }, 'General'),
-    chk('startWithWindows', 'Start with Windows', 'Works in the installed version.'),
+    chk('startWithWindows', window.pad.platform === 'linux' ? 'Start on login' : 'Start with Windows', 'Works in the installed version.'),
     chk('sounds', 'Pencil scratch sound', null, s, () => save()),
     chk('autoShowPending', 'Unfold the pending note on the first open each day', null, s, () => save()),
 

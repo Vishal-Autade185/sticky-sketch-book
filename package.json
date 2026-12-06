@@ -4,11 +4,14 @@
   "version": "0.1.0",
   "description": "A handwritten notebook task pad that slides in from the screen edge.",
   "main": "src/main.js",
+  "desktopName": "sticky-sketch-book.desktop",
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --win"
+    "dist": "electron-builder --win",
+    "dist:linux": "electron-builder --linux"
   },
-  "author": "",
+  "author": "Vishal-Autade185",
+  "homepage": "https://github.com/Vishal-Autade185/sticky-sketch-book",
   "license": "MIT",
   "build": {
     "appId": "local.stickysketchbook",
@@ -25,6 +28,19 @@
     "win": {
       "target": "nsis",
       "icon": "build/icon.png"
+    },
+    "linux": {
+      "target": ["AppImage", "deb"],
+      "icon": "build/icon.png",
+      "category": "Utility",
+      "executableName": "sticky-sketch-book",
+      "artifactName": "Sticky-Sketch-Book-${version}-${arch}.${ext}",
+      "maintainer": "Vishal-Autade185",
+      "synopsis": "Handwritten-notebook to-do pad in your system tray",
+      "syncDesktopName": true
+    },
+    "deb": {
+      "depends": ["libgtk-3-0", "libnotify4", "libnss3", "libxss1", "libxtst6", "xdg-utils", "libatspi2.0-0", "libuuid1", "libsecret-1-0", "libayatana-appindicator3-1 | libappindicator3-1"]
     },
     "nsis": {
       "oneClick": false,
